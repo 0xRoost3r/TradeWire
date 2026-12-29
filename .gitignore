@@ -1,0 +1,22 @@
+# Secrets & local environment
+.env
+.env.*
+.mcp.json
+.codex/
+
+# Runtime SQLite databases
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Node / Frontend build
+node_modules/
+dist/
+
+# Rust / Tauri build artifacts
+src-tauri/target/
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db

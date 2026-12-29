@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OhMyTrade-unified • Sidecar Cockpit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #0B0D10;
+      --bg-panel: #111419;
+      --border-hairline: #1F242D;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      color: #E5E7EB;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-hairline);
+    }
+    @keyframes pulseSync {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+      70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .sync-flash {
+      animation: pulseSync 0.45s ease-out;
+    }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #0B0D10; }
+    ::-webkit-scrollbar-thumb { background: #262C36; border-radius: 99px; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 bg-[#07090C]">
+
+  <!-- Sidecar Cockpit Window (~400px width, no chart) -->
+  <div id="app" class="w-full max-w-[400px] bg-[#0B0D10] border border-[#1F242D] rounded-xl shadow-2xl overflow-hidden flex flex-col">
+
+    <!-- 1. Top Status Bar -->
+    <header class="px-3.5 py-2.5 border-b border-[#1F242D] flex items-center justify-between bg-[#0E1116]">
+      <div class="flex items-center gap-2">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        </span>
+        <span class="text-xs font-semibold tracking-tight text-neutral-100">MT5</span>
+        <span class="text-xs font-mono-num text-neutral-400">184185280</span>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <select id="modeSelect" class="text-[11px] font-semibold font-mono-num bg-[#151921] text-emerald-400 border border-emerald-500/30 rounded px-2 py-0.5 outline-none cursor-pointer">
+          <option value="AUTO_PILOT">AUTO_PILOT</option>
+          <option value="HITL">HITL</option>
+          <option value="MANUAL">MANUAL</option>
+        </select>
+        <button id="pinBtn" title="Pin / Mini Pill mode" class="p-1 rounded hover:bg-[#1A1F29] text-neutral-400 hover:text-neutral-200 transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <path d="M9 3v18" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="p-3 space-y-2.5">
+
+      <!-- 2. Next HIGH NEWS Impact Banner & Countdown -->
+      <section id="newsCard" class="rounded-lg border border-amber-500/35 bg-amber-500/[0.06] px-3 py-2.5 flex items-center justify-between transition-colors">
+        <div class="flex items-start gap-2.5">
+          <div class="mt-0.5 text-amber-400">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-semibold tracking-wide text-amber-300 uppercase">USD CPI m/m</span>
+              <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">HIGH</span>
+            </div>
+            <p id="newsGuardLabel" class="text-[10.5px] text-neutral-400 mt-0.5">
+              Pre-News Guard tự bật tại T-15m (Dist ≥ 120)
+            </p>
+          </div>
+        </div>
+        <div class="text-right">
+          <div id="newsTimer" class="font-mono-num text-sm font-bold text-amber-400 tracking-tight">01:14:22</div>
+          <div class="text-[9.5px] font-mono-num text-neutral-500">UTC+7</div>
+        </div>
+      </section>
+
+      <!-- 3. Core Survival Metrics -->
+      <section class="grid grid-cols-3 gap-2">
+        <div class="panel rounded-lg p-2.5">
+          <div class="text-[10px] text-neutral-500 uppercase tracking-wider">Equity</div>
+          <div class="font-mono-num text-[14px] font-semibold text-white mt-0.5">$13,177.84</div>
+          <div class="text-[10px] text-amber-400/90 mt-1 flex items-center gap-1">
+            <span>BTC $4k Lock</span>
+          </div>
+        </div>
+        <div class="panel rounded-lg p-2.5">
+          <div class="text-[10px] text-neutral-500 uppercase tracking-wider">Floating</div>
+          <div class="font-mono-num text-[14px] font-semibold text-red-400 mt-0.5">-$4.80</div>
+          <div class="text-[10px] font-mono-num text-red-400/80 mt-1">-48 pips</div>
+        </div>
+        <div class="panel rounded-lg p-2.5">
+          <div class="text-[10px] text-neutral-500 uppercase tracking-wider">Daily Goal</div>
+          <div class="font-mono-num text-[14px] font-semibold text-white mt-0.5">145<span class="text-neutral-500 text-[11px]">/200c</span></div>
+          <div class="w-full h-1 bg-[#1D222B] rounded-full mt-2 overflow-hidden">
+            <div class="h-full bg-emerald-500 rounded-full" style="width: 72.5%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Volume Cap Ladder -->
+      <section class="panel rounded-lg p-2.5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10px] uppercase tracking-wider text-neutral-400">Volume Cap Ladder</span>
+          <span id="tierBadge" class="text-[10px] font-mono-num font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">
+            PROBE • 0.09 lot
+          </span>
+        </div>
+        <div class="grid grid-cols-5 gap-1 font-mono-num text-[10px] text-center">
+          <div class="py-1 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">0.02</div>
+          <div class="py-1 rounded bg-amber-500/20 border border-amber-400/60 text-amber-300 font-semibold">0.09</div>
+          <div class="py-1 rounded bg-[#161A22] border border-[#232934] text-neutral-500">0.30</div>
+          <div class="py-1 rounded bg-[#161A22] border border-[#232934] text-neutral-500">0.51</div>
+          <div class="py-1 rounded bg-[#161A22] border border-[#232934] text-neutral-500">0.68</div>
+        </div>
+      </section>
+
+      <!-- 5. AI Brain Router & Vietnamese Analysis -->
+      <section class="panel rounded-lg p-2.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] uppercase tracking-wider text-neutral-400">AI Brain Router</span>
+          <span id="latencyLabel" class="text-[10px] font-mono-num text-neutral-500">Latency: 1.2s</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-model="Gemini 1.2s" class="ai-btn active text-[11px] font-medium py-1 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 transition">
+            Gemini
+          </button>
+          <button data-model="Opus 2.4s" class="ai-btn text-[11px] font-medium py-1 rounded-md border border-[#232934] bg-[#151921] text-neutral-400 hover:text-neutral-200 transition">
+            Opus
+          </button>
+          <button data-model="Deepseek 0.9s" class="ai-btn text-[11px] font-medium py-1 rounded-md border border-[#232934] bg-[#151921] text-neutral-400 hover:text-neutral-200 transition">
+            Deepseek
+          </button>
+        </div>
+
+        <p id="aiAnalysis" class="text-[11.5px] leading-relaxed text-neutral-300 bg-[#0D1015] border border-[#1B2029] rounded-md p-2">
+          Đang giữ 0.09 lot buy quanh <span class="font-mono-num text-white">3641.73</span>. Đã đặt TP <span class="font-mono-num text-emerald-400">25 pips</span> về kháng cự gần. Chờ tin CPI (T-1h14m), preNewsGuard sẵn sàng kích hoạt.
+        </p>
+      </section>
+
+      <!-- 6. Active Strategy Synced to MT5 Indicator Overlay -->
+      <section id="strategyCard" class="panel rounded-lg p-2.5 space-y-2 transition">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] uppercase tracking-wider text-neutral-400">MT5 Overlay Wire (Rev #105)</span>
+          <span class="text-[10px] text-emerald-400 font-mono-num flex items-center gap-1">
+            <span>●</span> Synced 0.4s
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px]">
+          <div class="flex justify-between">
+            <span class="text-neutral-500">buy_zone</span>
+            <span id="buyZoneVal" class="font-mono-num text-emerald-400 font-medium">3631.0 – 3635.5</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-neutral-500">sell_zone</span>
+            <span id="sellZoneVal" class="font-mono-num text-neutral-500">null</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-neutral-500">distance</span>
+            <span id="distVal" class="font-mono-num text-neutral-200">120 pips</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-neutral-500">takeprofit</span>
+            <span id="tpVal" class="font-mono-num text-neutral-200">25 pips</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-neutral-500">mode / vol</span>
+            <span class="font-mono-num text-neutral-200">am • 0.02×1.3</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-neutral-500">stoploss</span>
+            <span class="font-mono-num text-red-400">-$100</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Keyframes Waiting -->
+      <section class="panel rounded-lg p-2.5 space-y-1.5">
+        <div class="text-[10px] uppercase tracking-wider text-neutral-400 mb-1">Keyframes Queue (MT5 Lines)</div>
+        <div class="flex items-center justify-between text-[11px] bg-[#0D1015] border border-[#1B2029] rounded px-2 py-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="text-amber-400">▲</span>
+            <span class="font-mono-num text-neutral-200">3655.00</span>
+            <span class="text-[10px] font-semibold text-amber-400">SELL</span>
+          </div>
+          <span class="text-[10.5px] text-neutral-400">Kháng cự H1</span>
+        </div>
+        <div class="flex items-center justify-between text-[11px] bg-[#0D1015] border border-[#1B2029] rounded px-2 py-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="text-red-400">▼</span>
+            <span class="font-mono-num text-neutral-200">3622.00</span>
+            <span class="text-[10px] font-semibold text-red-400">HOLD</span>
+          </div>
+          <span class="text-[10.5px] text-neutral-400">HOLD_GRID 2000</span>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 8. Fixed Action Bar -->
+    <footer class="px-3 py-2.5 border-t border-[#1F242D] bg-[#0E1116] grid grid-cols-3 gap-1.5">
+      <button id="composeBtn" class="text-[11px] font-medium py-1.5 rounded-md bg-[#161B24] hover:bg-[#1F2633] text-neutral-200 border border-[#252C38] transition">
+        ⚡ Compose
+      </button>
+      <button id="manualBtn" class="text-[11px] font-medium py-1.5 rounded-md bg-[#161B24] hover:bg-[#1F2633] text-neutral-200 border border-[#252C38] transition">
+        Manual
+      </button>
+      <button id="holdBtn" class="text-[11px] font-semibold py-1.5 rounded-md bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/40 transition">
+        HOLD_GRID
+      </button>
+    </footer>
+
+  </div>
+
+  <script>
+    // 1. Live Countdown Timer (USD CPI m/m)
+    let remainingSec = 1 * 3600 + 14 * 60 + 22;
+    const newsTimer = document.getElementById('newsTimer');
+    const newsCard = document.getElementById('newsCard');
+    const newsGuardLabel = document.getElementById('newsGuardLabel');
+
+    setInterval(() => {
+      if (remainingSec > 0) remainingSec--;
+      const h = String(Math.floor(remainingSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((remainingSec % 3600) / 60)).padStart(2, '0');
+      const s = String(remainingSec % 60).padStart(2, '0');
+      newsTimer.textContent = `${h}:${m}:${s}`;
+
+      if (remainingSec <= 900) {
+        newsCard.classList.add('border-amber-400', 'bg-amber-500/15');
+        newsGuardLabel.textContent = 'PRE-NEWS ACTIVE • Ép distance ≥ 120';
+        newsGuardLabel.classList.add('text-amber-300');
+      }
+    }, 1000);
+
+    // 2. AI Brain Router Switcher
+    const aiBtns = document.querySelectorAll('.ai-btn');
+    const latencyLabel = document.getElementById('latencyLabel');
+    aiBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        aiBtns.forEach(b => {
+          b.className = 'ai-btn text-[11px] font-medium py-1 rounded-md border border-[#232934] bg-[#151921] text-neutral-400 hover:text-neutral-200 transition';
+        });
+        btn.className = 'ai-btn active text-[11px] font-medium py-1 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 transition';
+        const info = btn.dataset.model.split(' ');
+        latencyLabel.textContent = `Latency: ${info[1]}`;
+      });
+    });
+
+    // 3. Action Buttons Simulation (Push JSON -> MT5 Overlay)
+    const strategyCard = document.getElementById('strategyCard');
+    const buyZoneVal = document.getElementById('buyZoneVal');
+    const sellZoneVal = document.getElementById('sellZoneVal');
+    const distVal = document.getElementById('distVal');
+    const tpVal = document.getElementById('tpVal');
+    const aiAnalysis = document.getElementById('aiAnalysis');
+    const modeSelect = document.getElementById('modeSelect');
+
+    function flashSync() {
+      strategyCard.classList.remove('sync-flash');
+      void strategyCard.offsetWidth;
+      strategyCard.classList.add('sync-flash');
+    }
+
+    document.getElementById('holdBtn').addEventListener('click', () => {
+      buyZoneVal.textContent = 'null';
+      buyZoneVal.className = 'font-mono-num text-neutral-500';
+      sellZoneVal.textContent = 'null';
+      distVal.textContent = '2000 pips';
+      distVal.className = 'font-mono-num text-red-400 font-semibold';
+      tpVal.textContent = '20 pips';
+      aiAnalysis.innerHTML = 'Đã kích hoạt <span class="text-red-400 font-semibold">HOLD_GRID</span> khẩn cấp: xóa cả 2 zone trên MT5, nới distance = 2000, khóa TP = 20 pips để bảo vệ vốn.';
+      flashSync();
+    });
+
+    document.getElementById('composeBtn').addEventListener('click', () => {
+      buyZoneVal.textContent = '3631.0 – 3635.5';
+      buyZoneVal.className = 'font-mono-num text-emerald-400 font-medium';
+      sellZoneVal.textContent = 'null';
+      distVal.textContent = '120 pips';
+      distVal.className = 'font-mono-num text-neutral-200';
+      tpVal.textContent = '25 pips';
+      aiAnalysis.innerHTML = 'Đã đồng bộ lại vùng <span class="font-mono-num text-emerald-400">buy_zone</span> xuống MT5 Overlay. Giữ distance 120 pips phòng biến động CPI.';
+      flashSync();
+    });
+
+    document.getElementById('manualBtn').addEventListener('click', () => {
+      modeSelect.value = 'MANUAL';
+      aiAnalysis.textContent = 'Đã chuyển sang chế độ MANUAL. Tạm dừng AI tự động, giữ nguyên vùng vẽ hiện tại trên MT5.';
+      flashSync();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+/* TradeWire 90/8/2 Monochrome-First Dark Palette (Antigravity IDE / Fluent inspired) */
+:root {
+  --bg-base: #141518;
+  --bg-panel: #1D1E24;
+  --bg-panel-hover: #24262E;
+  --bg-surface: #18191E;
+  --bg-inset: #14151A;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.055);
+  --border-highlight: rgba(255, 255, 255, 0.045);
+  --focus-ring: #E4E4E7;
+  --text-primary: #F4F4F5;
+  --text-secondary: #A1A1AA;
+}
+
+@layer base {
+  body {
+    font-family: 'Segoe UI Variable', 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  p, input, textarea, .font-mono-num {
+    user-select: text;
+  }
+
+  button:focus-visible,
+  select:focus-visible,
+  input:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+}
+
+.font-mono-num {
+  font-family: 'Cascadia Mono', 'JetBrains Mono', 'Consolas', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-hairline);
+  box-shadow:
+    inset 0 1px 0 var(--border-highlight),
+    0 1px 3px rgba(0, 0, 0, 0.28);
+}
+
+.fluent-acrylic {
+  background-color: rgba(24, 25, 30, 0.96);
+  backdrop-filter: blur(20px) saturate(120%);
+  -webkit-backdrop-filter: blur(20px) saturate(120%);
+}
+
+@keyframes pulseSync {
+  0% {
+    box-shadow: 0 0 0 0 rgba(244, 244, 245, 0.32);
+  }
+  70% {
+    box-shadow: 0 0 0 5px rgba(244, 244, 245, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(244, 244, 245, 0);
+  }
+}
+
+.sync-flash {
+  animation: pulseSync 0.4s ease-out;
+}
+
+.tour-highlight {
+  position: relative;
+  z-index: 50;
+  border-radius: 8px;
+  outline: 2px solid #F4F4F5;
+  outline-offset: 2px;
+  background-color: #141518;
+}
+
+@keyframes twShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.tw-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: twShimmer 1.35s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sync-flash,
+  .animate-ping,
+  .animate-spin,
+  .tw-skeleton {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(161, 161, 170, 0.25);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(161, 161, 170, 0.42);
+}

@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tradewire.local/schemas/strategy.schema.json",
+  "title": "TradeWire Strategy Contract",
+  "description": "Single Source of Truth JSON contract shared between React UI, Rust Tauri backend, and MQL5 EA/Overlay.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "rev",
+    "login",
+    "symbol",
+    "mode",
+    "ai_model",
+    "buy_zone",
+    "sell_zone",
+    "mode_ea",
+    "volume",
+    "multiplier",
+    "volume_cap_tier",
+    "distance",
+    "takeprofit",
+    "stoploss",
+    "hold_grid",
+    "avg_buy",
+    "avg_sell",
+    "btc_reserve_lock",
+    "model_used",
+    "latency_ms",
+    "news_guard",
+    "analysis_vi",
+    "keyframes",
+    "updated_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "rev": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Monotonically increasing revision number synced to MT5."
+    },
+    "login": {
+      "type": "string",
+      "pattern": "^[0-9]+$",
+      "description": "MT5 account login ID."
+    },
+    "symbol": {
+      "type": "string",
+      "default": "XAUUSD"
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["AUTO_PILOT", "HITL", "MANUAL"]
+    },
+    "ai_model": {
+      "type": "string",
+      "default": "gemini-4-helium"
+    },
+    "buy_zone": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/PriceZone" }
+      ]
+    },
+    "sell_zone": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/PriceZone" }
+      ]
+    },
+    "mode_ea": {
+      "type": "string",
+      "enum": ["am", "duong"]
+    },
+    "volume": {
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 0.1
+    },
+    "multiplier": {
+      "type": "number",
+      "minimum": 1.0,
+      "maximum": 2.0
+    },
+    "volume_cap_tier": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4,
+      "description": "Index into ladder [0.02, 0.09, 0.30, 0.51, 0.68]."
+    },
+    "distance": {
+      "type": "integer",
+      "minimum": 20,
+      "maximum": 2000,
+      "description": "Grid step distance in points/pips. HOLD_GRID or both zones null forces 2000."
+    },
+    "takeprofit": {
+      "type": "integer",
+      "minimum": 20,
+      "maximum": 200,
+      "description": "Basket take profit clamped to [20, 200] pips."
+    },
+    "sl_pips": {
+      "type": ["integer", "null"],
+      "minimum": 20,
+      "maximum": 1000,
+      "description": "Per-order Stop Loss distance in pips for pending limit orders."
+    },
+    "stoploss": {
+      "type": "number",
+      "maximum": 0,
+      "description": "Hard floating loss limit in CENTS (negative, e.g. -10000 = 100 USD on a Cent account)."
+    },
+    "hold_grid": {
+      "type": "boolean",
+      "description": "When true: clear both zones, distance=2000, takeprofit=20."
+    },
+    "avg_buy": {
+      "type": ["number", "null"],
+      "description": "Average entry price of open BUY basket."
+    },
+    "avg_sell": {
+      "type": ["number", "null"],
+      "description": "Average entry price of open SELL basket."
+    },
+    "btc_reserve_lock": {
+      "type": "number",
+      "default": 4000,
+      "description": "Protected equity reserve locked for BTC exposure (USD)."
+    },
+    "model_used": {
+      "type": "string",
+      "default": "gemini-4-helium"
+    },
+    "latency_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "news_guard": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/NewsGuard" }
+      ]
+    },
+    "analysis_vi": {
+      "type": "string",
+      "description": "Concise Vietnamese market & risk commentary displayed in the cockpit."
+    },
+    "keyframes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Keyframe" }
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "PriceZone": {
+      "type": "object",
+      "required": ["low", "high"],
+      "properties": {
+        "low": { "type": "number" },
+        "high": { "type": "number" }
+      }
+    },
+    "NewsGuard": {
+      "type": "object",
+      "required": ["title", "impact", "event_time_utc", "pre_news_active", "min_distance"],
+      "properties": {
+        "title": { "type": "string" },
+        "impact": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] },
+        "event_time_utc": { "type": "integer" },
+        "pre_news_active": { "type": "boolean" },
+        "min_distance": { "type": "integer", "minimum": 20 }
+      }
+    },
+    "Keyframe": {
+      "type": "object",
+      "required": ["id", "trigger_type", "action", "note", "status"],
+      "properties": {
+        "id": { "type": "string" },
+        "trigger_type": {
+          "type": "string",
+          "enum": ["price_cross", "time_reached"]
+        },
+        "price": { "type": ["number", "null"] },
+        "time_utc": { "type": ["string", "null"] },
+        "action": {
+          "type": "string",
+          "enum": ["BUY", "SELL", "HOLD", "COMPOSE"]
+        },
+        "note": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "HIT", "EXPIRED", "CANCELLED"]
+        }
+      }
+    }
+  }
+}
